@@ -1,0 +1,163 @@
+#include <iostream>
+#include <fstream>   // untuk file
+#include <string>
+using namespace std;
+
+// Struktur untuk menyimpan data tanggal lahir
+struct Tanggal {
+    int hari;
+    int bulan;
+    int tahun;
+};
+
+// Struktur untuk menyimpan data nilai mahasiswa
+struct Nilai {
+    float tugas;
+    float uts;
+    float uas;
+    float Mtk;
+    float BIn;
+    float Big;
+    float IPA;
+};
+
+// Struktur utama untuk data mahasiswa
+struct Mahasiswa {
+    string nama;
+    int umur;
+    string jurusan;
+    Tanggal tglLahir;
+    Nilai nilai; // struct in struct
+    float rataRata;
+    string NISN;
+    int ranking; 
+};
+
+//fungsi untuk menentukan ranking berdasarkan nilai
+char tentukanRanking (float nilai) {
+    if (nilai >=90) return 'A';
+    else if (nilai >= 80) return 'B';
+    else if (nilai >=75) return 'C';
+    else if (nilai >= 60) return 'D';
+    else return 'E';
+}
+
+// Fungsi untuk menghitung nilai rata-rata
+float hitungRataRata(Nilai *n) {
+    return (n->tugas + n->uts + n->uas) / 3;
+}
+
+int main() {
+    int jumlah;
+    cout << "Masukkan jumlah mahasiswa: ";
+    cin >> jumlah;
+    cin.ignore(); // menghapus buffer enter
+
+    Mahasiswa *mhs = new Mahasiswa[jumlah]; // menggunakan pointer array dinamis
+
+    // Input data mahasiswa
+    for (int i = 0; i < jumlah; i++) {
+        cout << "\n=== Mahasiswa ke-" << i + 1 << " ===" << endl;
+
+        cout << "masukkan Nama           : ";
+        getline(cin, mhs[i].nama);
+        cout << "masukkan Umur           : ";
+        cin >> mhs[i].umur;
+        cin.ignore();
+        cout << "masukkan Jurusan        : ";
+        getline(cin, mhs[i].jurusan);
+        cout << "masukkan Tanggal Lahir : ";
+        cin >> mhs[i].tglLahir.hari;
+        cout << "masukkan bulan lahir :";
+        cin >> mhs[i].tglLahir.bulan;
+        cout << "masukkan tahun lahir :";
+        cin >> mhs[i].tglLahir.tahun;
+        cout << "masukkan NISN :";
+        cin >> mhs[i].NISN;
+        cout << "masukkan Nilai Tugas    : ";
+        cin >> mhs[i].nilai.tugas;
+        cout << "masukkan Nilai UTS      : ";
+        cin >> mhs[i].nilai.uts;
+        cout << "masukkan Nilai UAS      : ";
+        cin >> mhs[i].nilai.uas;
+        cout << "masukkan nilai Mtk :";
+        cin >> mhs[i].nilai.Mtk;
+        cout << "masukkan nilai BIn :";
+        cin >> mhs[i].nilai.BIn;
+        cout << "masukkan nilai Big :";
+        cin >> mhs[i].nilai.Big;
+        cout << "masukkan nilai IPA :";
+        cin >> mhs[i].nilai.IPA;
+        cin.ignore();
+        
+        // Hitung rata-rata menggunakan pointer ke nilai
+        mhs[i].rataRata = hitungRataRata(&mhs[i].nilai);
+
+        // Urutkan berdasarkan rata-rata tertinggi
+     (mhs, mhs + jumlah, [](Mahasiswa a, Mahasiswa b) {
+        return a.rataRata > b.rataRata;
+    });
+
+    //Tambahkan ranking
+    for (int i = 0; i < jumlah; i++) {
+        mhs[i].ranking = i + 1;
+    }
+    }
+
+    // Simpan ke file
+    ofstream fileOut("data_mahasiswa.txt");
+    if (fileOut.is_open()) {
+        for (int i = 0; i < jumlah; i++) {
+            fileOut << "Nama: " << mhs[i].nama << endl;
+            fileOut << "Umur: " << mhs[i].umur << endl;
+            fileOut << "Jurusan: " << mhs[i].jurusan << endl;
+            fileOut << "Tanggal Lahir: " 
+                    << mhs[i].tglLahir.hari << "/" 
+                    << mhs[i].tglLahir.bulan << "/" 
+                    << mhs[i].tglLahir.tahun << endl;
+            fileOut << "NISN: " << mhs[i].NISN << endl;
+            fileOut << "Nilai Tugas: " << mhs[i].nilai.tugas << endl;
+            fileOut << "Nilai UTS: " << mhs[i].nilai.uts << endl;
+            fileOut << "Nilai UAS: " << mhs[i].nilai.uas << endl;
+            fileOut << "Nilai Mtk: " << mhs[i].nilai.Mtk << endl;
+            fileOut << "Nilai BIn: " << mhs[i].nilai.BIn << endl;
+            fileOut << "Nilai Big: " << mhs[i].nilai.Big << endl;
+            fileOut << "Nilai IPA: " << mhs[i].nilai.IPA << endl;
+            fileOut << "Rata-rata: " << mhs[i].rataRata << endl;
+            fileOut << "-----------------------------" << endl;
+        }
+        fileOut.close();
+
+        void tambahDataSiswa();//menambahkan data pada file siswa.txt
+        void tampilDataSiswa();//membaca data dari file siswa.txt dan ditampilkan
+        void cariSiswa();// berdasarkan NISN
+        float nilaiAkhir();// nilai akhir = 40%matematika+30%IPA+20%B indonesia +20%B Inggris
+        void ranking(); // menampilkan data siswa berdasarkan peringkatnya
+
+        cout << "\nData berhasil disimpan ke file 'data_mahasiswa.txt'.\n";
+    } else {
+        cout << "Gagal membuka file untuk menulis.\n";
+    }
+
+    // Membaca kembali isi file dan menampilkan ke layar
+    cout << "\n=== Isi File data_mahasiswa.txt ===\n";
+    ifstream fileIn("data_mahasiswa.txt");
+    if (fileIn.is_open()) {
+        string baris;
+        while (getline(fileIn, baris)) {
+            cout << baris << endl;
+        }
+        fileIn.close();
+    } else {
+        cout << "Gagal membuka file untuk membaca.\n";
+    }
+
+    // Tampilkan hasil ranking ke layar juga
+    cout << "\n=== DAFTAR RANKING MAHASISWA ===" << endl;
+    for (int i = 0; i < jumlah; i++) {
+        cout << "Ranking " << mhs[i].ranking << " : "
+             << mhs[i].nama << " (Rata-rata: " << mhs[i].rataRata << ")" << endl;
+    }
+    delete[] mhs; // hapus memori dinamis
+    return 0;
+}
